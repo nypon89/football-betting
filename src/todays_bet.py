@@ -106,7 +106,46 @@ def apply_thresholds(df):
     ]
 
 
+def generate_bet_idea(row):
+    ideas = []
+
+    # HÖRNOR
+    if row["corner_sum"] >= 10:
+        if row["home_corner_share"] >= 0.65:
+            ideas.append(f"{row['home_team']} över hörnor")
+        elif row["away_corner_share"] >= 0.65:
+            ideas.append(f"{row['away_team']} över hörnor")
+        else:
+            ideas.append("Match över hörnor")
+
+    # KORT
+    if row["yellow_sum"] >= 4:
+        if row["away_card_share"] >= 0.60:
+            ideas.append(f"{row['away_team']} flest kort")
+        elif row["home_card_share"] >= 0.60:
+            ideas.append(f"{row['home_team']} flest kort")
+        else:
+            ideas.append("Match över kort")
+
+    # TEMPO
+    if row["shots_sum"] >= 26:
+        ideas.append("Högt tempo / målpotential")
+
+    return " | ".join(ideas)
+
+
+def recommend_corner_line(avg_corners):
+    if avg_corners >= 7.5:
+        return "över 7.5 hörnor"
+    if avg_corners >= 6.5:
+        return "över 6.5 hörnor"
+    if avg_corners >= 5.5:
+        return "över 5.5 hörnor"
+    return None
+
+
 if __name__ == "__main__":
+
     df = load_match_data()
 
     if df.empty:
@@ -115,32 +154,28 @@ if __name__ == "__main__":
 
     df = build_features(df)
     df = apply_thresholds(df)
+
     ranks = rank_by_market(df)
 
-    print("\n🔥 BÄSTA MATCHER – HÖRNOR (TOPP 5)\n")
-    print(ranks["corners"][[
-        "league",
-        "home_team",
-        "away_team",
-        "corner_sum",
-        "home_corner_share",
-        "away_corner_share"
-    ]].head(5))
+    print("\n⚽ HÖGSTA TEMPO – SKOTT (TOPP 5)\n")
+    print(
+        ranks["tempo"][
+            ["league", "home_team", "away_team", "shots_sum"]
+        ].head(5)
+    )
 
-    print("\n🟨 BÄSTA MATCHER – KORT (TOPP 5)\n")
-    print(ranks["cards"][[
-        "league",
-        "home_team",
-        "away_team",
-        "yellow_sum",
-        "home_card_share",
-        "away_card_share"
-    ]].head(5))
+    print("\n🔥 DAGENS BÄSTA BET – SPELIDÉER\n")
 
-    print("\n⚡ HÖGSTA TEMPO – SKOTT (TOPP 5)\n")
-    print(ranks["tempo"][[
-        "league",
-        "home_team",
-        "away_team",
-        "shots_sum"
-    ]].head(5))
+    top_matches = ranks["corners"].head(5)
+
+    for _, row in top_matches.iterrows():
+        idea = generate_bet_idea(row)
+
+        print(f"{row['league']}")
+        print(f"{row['home_team']} – {row['away_team']}")
+        print(f"Spelidé: {idea}")
+        print(
+            f"(Hörnor: {row['corner_sum']:.1f}, "
+            f"Kort: {row['yellow_sum']}, "
+            f"Tempo: {row['shots_sum']})\n"
+        )

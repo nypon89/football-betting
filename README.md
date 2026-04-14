@@ -15,3 +15,24 @@ python src/fetch_matches.py
 python src/fetch_statistics.py
 python src/todays_bet.py
 ``
+
+
+
+## 🎯 Stryktips-modul
+
+Projektet innehåller en komplett Stryktips-motor som:
+
+- analyserar matcher baserat på statistik (hörnor, tempo, kort, hemma/borta)
+- kombinerar detta med streckprocent
+- upptäcker över- och understreckade tecken
+- genererar ett reducerat system med exakt valt antal rader (t.ex. 864)
+
+### 📊 Streckdata
+
+Streckprocent anges manuellt i en CSV-fil: 
+data/streckprocent.csv
+
+Efter att statistik och streck är uppdaterade, kör: 
+python src/stryktips.py
+
+Antal rader styrs i stryktips.py:
